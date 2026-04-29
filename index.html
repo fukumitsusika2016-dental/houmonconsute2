@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>歯科検診表</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="login" class="login-screen">
+    <div class="login-card">
+      <img src="logo.png" alt="ふくみつ歯科" class="login-logo" />
+      <h1>歯科検診表</h1>
+      <p>パスワードを入力してください</p>
+      <input id="passwordInput" type="password" autocomplete="current-password" placeholder="パスワード" />
+      <button id="loginBtn">開く</button>
+      <p id="loginError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="toolbar no-print">
+      <button id="saveFileBtn">保存</button>
+      <button id="loadFileBtn">読込</button>
+      <button id="pdfPreviewBtn">PDF確認 / 印刷</button>
+      <button id="resetBtn" class="secondary">リセット</button>
+      <input id="loadFileInput" type="file" accept="application/json,.json" hidden />
+    </div>
+
+    <main id="printArea" class="sheet">
+      <header class="top-header">
+        <div class="clinic-brand">
+          <img src="logo.png" alt="ふくみつ歯科ロゴ" />
+          <div class="clinic-name">
+            <div>医療法人ベルサンテ</div>
+            <div>ふくみつ歯科医院</div>
+          </div>
+        </div>
+        <div class="title-block">
+          <h1>歯科検診表</h1>
+          <p>ご家族へのご説明用</p>
+        </div>
+        <div class="header-spacer"></div>
+      </header>
+
+      <section class="card patient-card">
+        <h2><span>🦷</span> 1. 患者情報</h2>
+        <div class="patient-grid">
+          <label>
+            <span>お名前</span>
+            <div class="name-line"><input id="patientName" type="text" placeholder="例）田中 太郎" /><b>様</b></div>
+          </label>
+          <label>
+            <span>検診日</span>
+            <input id="visitDate" type="date" />
+          </label>
+          <label>
+            <span>担当者</span>
+            <select id="dentistName">
+              <option value="">選択してください</option>
+              <option>福光琢彌</option>
+              <option>福光さやか</option>
+              <option>秋山　元</option>
+              <option>浅田かれん</option>
+              <option>大和　寛明</option>
+              <option>緒方　康二</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card photo-card-wrap">
+        <div class="section-head">
+          <h2><span>📷</span> 2. 口腔内写真（最大4枚まで）</h2>
+          <label class="add-photo no-print">＋ 写真を追加
+            <input id="photoInput" type="file" accept="image/*" multiple hidden />
+          </label>
+        </div>
+        <p class="hint no-print">iPhone内の写真から選択できます。写真数に合わせて自動で配置します。</p>
+        <div id="photoGrid" class="photo-grid empty"></div>
+      </section>
+
+      <div class="two-column">
+        <section class="card text-card">
+          <h2><span>🦷</span> 3. 所見・現在の状態</h2>
+          <textarea id="oralStatus" placeholder="例）むし歯や歯周病の状態、口腔内の所見をご記入ください。"></textarea>
+        </section>
+
+        <section class="card text-card">
+          <h2><span>🦷</span> 4. 治療計画・今後の方針</h2>
+          <div class="plan-buttons no-print">
+            <button data-plan="歯周病治療：歯肉の炎症があります。歯石をとっていきます。">歯周病治療</button>
+            <button data-plan="義歯治療（調整/修理）：義歯の調整、修理を行います。">義歯治療</button>
+            <button data-plan="義歯作成：新たに義歯を作成します。">義歯作成</button>
+            <button data-plan="虫歯治療：虫歯の治療をします。樹脂で埋めていきます。">虫歯治療</button>
+            <button data-plan="嚥下機能低下：飲み込みの機能が低下しています。トレーニングをして、誤嚥をしにくくしていきます。">嚥下機能低下</button>
+          </div>
+          <textarea id="treatmentPlan" placeholder="例）今後の治療計画やメインテナンスの方針などをご記入ください。"></textarea>
+        </section>
+      </div>
+
+      <section class="card memo-card">
+        <h2><span>ℹ️</span> 5. ご説明メモ（自由記載）</h2>
+        <textarea id="memo" placeholder="例）ご家族への説明内容や注意事項など、必要に応じてご記入ください。"></textarea>
+      </section>
+
+      <p class="notice">※ 本資料はご説明用です。治療の内容・期間・費用等は患者さまの状態により異なります。</p>
+    </main>
+  </div>
+
+  <div id="photoModal" class="modal hidden no-print">
+    <div class="modal-panel">
+      <h3>写真調整</h3>
+      <img id="modalImg" alt="調整画像" />
+      <div class="range-row"><span>明るさ</span><input id="brightnessRange" type="range" min="60" max="180" value="100" /></div>
+      <div class="edit-buttons">
+        <button id="zoomInBtn">拡大</button>
+        <button id="zoomOutBtn">縮小</button>
+        <button id="rotateBtn">回転</button>
+        <button id="deletePhotoBtn" class="danger">削除</button>
+        <button id="closeModalBtn">閉じる</button>
+      </div>
+      <p class="hint">トリミングは「拡大・縮小」で調整し、枠内に収まる形で印刷されます。</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
